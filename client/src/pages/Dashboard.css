@@ -1,0 +1,78 @@
+/* Dashboard Wrapper */
+.dashboard-layout {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333333;
+  background-color: #ffffff;
+}
+
+/* Header Banner with Profile Info */
+.dashboard-layout header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2.5rem;
+  border-bottom: 2px solid #eaeaea;
+  padding-bottom: 1.2rem;
+}
+
+.dashboard-layout header h1 {
+  margin: 0;
+  font-size: 1.8rem;
+  color: #212529;
+  font-weight: 600;
+}
+
+/* Content Container */
+.analytics-section {
+  background-color: #ffffff;
+  border: 1px solid #e3e6f0;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.analytics-section h2 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+  color: #495057;
+  border-left: 4px solid #ff6f00; /* Industrial Orange Detail */
+  padding-left: 0.75rem;
+}
+
+/* Chart Container & Recharts Canvas Overrides */
+.chart-container {
+  background-color: #fafbfc;
+  border: 1px solid #f1f3f5;
+  border-radius: 6px;
+  padding: 1.5rem 1rem 1rem 0rem; /* Right padding adjusted for charts grid bounds */
+  box-sizing: border-box;
+}
+
+/* Custom Tooltip Styling for Recharts instances mapping DOM overrides */
+.recharts-default-tooltip {
+  border: 1px solid #ced4da !important;
+  border-radius: 4px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.98) !important;
+}
+
+/* Screen Size Optimization */
+@media (max-width: 768px) {
+  .dashboard-layout {
+    padding: 1rem;
+  }
+  
+  .dashboard-layout header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .analytics-section {
+    padding: 1.2rem;
+  }
+}

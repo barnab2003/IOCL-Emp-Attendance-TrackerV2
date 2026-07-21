@@ -1,0 +1,120 @@
+.panel-container {
+  padding: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.admin-table th, 
+.admin-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid #eaeaea;
+  vertical-align: middle;
+}
+
+.admin-table th {
+  background-color: #f1f3f5;
+  font-weight: 600;
+  color: #495057;
+}
+
+.remarks-cell {
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #6c757d;
+  font-style: italic;
+}
+
+/* Training Status Badges */
+.training-badge {
+  padding: 0.3rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.training-badge.pending { background-color: #e9ecef; color: #495057; }
+.training-badge.active { background-color: #e3f2fd; color: #1565c0; }
+.training-badge.completed { background-color: #e8f5e9; color: #2e7d32; }
+.training-badge.extended { background-color: #fff3e0; color: #e65100; }
+.training-badge.terminated { background-color: #ffebee; color: #c62828; }
+
+/* Inline Edit Form */
+.edit-form-cell {
+  background-color: #f8f9fa;
+  padding: 0.5rem !important;
+}
+
+.edit-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.edit-form input,
+.edit-form select {
+  padding: 0.4rem;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+.edit-form input[type="text"] {
+  flex-grow: 1;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* Buttons */
+.btn-edit {
+  background-color: #f1f3f5;
+  border: 1px solid #ced4da;
+  color: #495057;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-edit:hover { background-color: #e9ecef; }
+
+.btn-save {
+  background-color: #0056b3;
+  color: white;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-save:hover { background-color: #004494; }
+
+.btn-cancel {
+  background-color: #fff;
+  border: 1px solid #ced4da;
+  color: #495057;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cancel:hover { background-color: #f1f3f5; }

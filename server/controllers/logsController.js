@@ -1,0 +1,172 @@
+const fs = require('fs');
+const csv = require('csv-parser');
+const moment = require('moment');
+const Attendance = require('../models/Attendance');
+const User = require('../models/User');
+
+// --- FUNCTION 1: Fetch logs for the frontend ---
+exports.getLogs = async (req, res) => {
+  try {
+    const query = req.user.isAdmin ? {} : { empno: req.user.empno };
+    const logs = await Attendance.find(query).sort({ date: -1 });
+    res.status(200).json(logs);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch logs' });
+  }
+};
+
+// --- FUNCTION 2: Process the CSV Uploads (with strict rules) ---
+exports.uploadLogs = async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No CSV file uploaded.' });
+
+  const results = [];
+  fs.createReadStream(req.file.path)
+    .pipe(csv())
+    .on('data', (data) => results.push(data))
+    .on('end', async () => {
+      try {
+        const users = await User.find({});
+        const userMap = {};
+        users.forEach(u => userMap[u.empno] = u);
+
+        const grouped = {};
+        results.forEach(row => {
+          const key = `${row.EMPNO}_${row.Date}`;
+          if (!grouped[key]) grouped[key] = [];
+          grouped[key].push({ 
+            time: row.Time, 
+            direction: row.Direction.toUpperCase(),
+            machine: row.Machine
+          });
+        });
+
+        for (const key of Object.keys(grouped)) {
+          const [empno, date] = key.split('_');
+          const punches = grouped[key].sort((a, b) => a.time.localeCompare(b.time));
+
+          let punchIn = null;
+          let punchOut = null;
+          let durationMinutes = 0;
+          let shortLeaves = [];
+          let lastOutTime = null;
+          let machinePunches = [];
+
+          let status = 'Present';
+          let isReported = false;
+          let remarks = '';
+
+          punches.forEach(p => {
+            machinePunches.push(`${p.time} - ${p.machine},${p.direction}`); 
+
+            if (p.direction === 'IN') {
+              if (!punchIn) punchIn = p.time;
+              if (lastOutTime) {
+                const slDuration = moment(p.time, 'HH:mm').diff(moment(lastOutTime, 'HH:mm'), 'minutes');
+                if (slDuration > 0) {
+                  shortLeaves.push({ outTime: lastOutTime, inTime: p.time, durationMinutes: slDuration });
+                  
+                  // RULE: Short Leave > 60 mins flags the employee
+                  if (slDuration > 60) {
+                    isReported = true;
+                    remarks = 'Reported: Short leave exceeded 1 hour limit. ';
+                  }
+                }
+                lastOutTime = null;
+              }
+            } else if (p.direction === 'OUT') {
+              punchOut = p.time;
+              lastOutTime = p.time;
+            }
+          });
+
+          if (punchIn && punchOut) {
+            let inM = moment(punchIn, 'HH:mm');
+            let outM = moment(punchOut, 'HH:mm');
+            if (outM.isBefore(inM)) outM.add(1, 'days');
+            durationMinutes = outM.diff(inM, 'minutes');
+            shortLeaves.forEach(sl => durationMinutes -= sl.durationMinutes);
+          }
+
+          const totalHours = durationMinutes / 60;
+          const user = userMap[empno];
+          const hourlyRate = user ? (user.basicDelay + user.salaryRate) / 208 : 0;
+
+          let otHours = 0;
+          let otPay = 0;
+          let opeTriggered = false;
+          let opeAmount = 0;
+          let penaltyHours = 0;
+          let penaltyAmount = 0;
+
+          const expectedStart = moment('08:00', 'HH:mm');
+          const actualStart = moment(punchIn, 'HH:mm');
+          let lateMinutes = actualStart.diff(expectedStart, 'minutes');
+          if (lateMinutes < 0) lateMinutes = 0;
+
+          // RULE: Late > 30 minutes = Absent
+          if (lateMinutes > 30) {
+            status = 'Absent';
+            remarks += 'Late by > 30 mins. Marked Absent.';
+            otHours = 0;
+            otPay = 0;
+            opeTriggered = false;
+          } 
+          // RULE: > 16.5 Hours = Absent
+          else if (totalHours > 16.5) {
+            status = 'Absent';
+            remarks += 'Exceeded 16.5 hours inside plant. Marked Absent.';
+            otHours = 0;
+            otPay = 0;
+            opeTriggered = false;
+          } 
+          else {
+            // Check Lateness Penalties for Present employees
+            if (lateMinutes > 10) {
+              status = 'Late Entry';
+              penaltyHours = 1;
+              penaltyAmount = hourlyRate; // 1 Hour of their specific salary deducted
+              remarks += 'Late > 10m: 1 Hour Pay Deducted. ';
+            } else if (lateMinutes > 0) {
+              status = 'Late Entry';
+            }
+
+            // Normal Overtime & OPE Calculation
+            if (user && totalHours > 8) {
+              if (user.role === 'employee') {
+                otHours = totalHours - 8;
+                otPay = otHours * hourlyRate;
+              } 
+              else if (user.role === 'executive' && totalHours >= 12) {
+                opeTriggered = true;
+                opeAmount = 1205; 
+                remarks += 'OPE Triggered (Holiday Valid).';
+              }
+            }
+          }
+
+          await Attendance.findOneAndUpdate(
+            { empno, date },
+            { 
+              punchIn, punchOut, status, lateMinutes,
+              totalHours: parseFloat(totalHours.toFixed(2)),
+              otHours: parseFloat(otHours.toFixed(2)),
+              otPay: parseFloat(otPay.toFixed(2)),
+              opeTriggered, opeAmount, remarks, shortLeaves,
+              machinePunches, 
+              isReported, 
+              penaltyHours, 
+              penaltyAmount: parseFloat(penaltyAmount.toFixed(2))
+            },
+            { upsert: true, returnDocument: 'after' }
+          );
+        }
+
+        fs.unlinkSync(req.file.path); 
+        res.status(200).json({ message: 'Logs processed with strict penalties successfully!' });
+
+      } catch (error) {
+        console.error(error);
+        res.status(500).json({ error: 'Failed to process logs' });
+      }
+    });
+};

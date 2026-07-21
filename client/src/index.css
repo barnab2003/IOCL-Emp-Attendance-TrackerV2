@@ -1,0 +1,26 @@
+/* Layout Wrappers */
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex-grow: 1;
+  margin-left: 260px; /* Exact width of your Sidebar */
+  width: calc(100% - 260px);
+  background-color: #f4f6f8;
+  min-height: 100vh;
+}
+
+.full-content {
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+  }
+}

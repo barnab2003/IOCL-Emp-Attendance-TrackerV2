@@ -1,0 +1,110 @@
+.short-leave-container {
+  padding: 2rem;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.short-leave-header {
+  margin-bottom: 1.5rem;
+}
+
+.short-leave-header h2 {
+  color: #002147;
+  margin-bottom: 0.5rem;
+}
+
+.short-leave-header p {
+  color: #6c757d;
+  font-size: 0.95rem;
+}
+
+.short-leave-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.short-leave-table th {
+  background-color: #002147;
+  color: white;
+  padding: 12px 15px;
+  text-align: left;
+  font-weight: 600;
+}
+
+.short-leave-table td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #dee2e6;
+  vertical-align: middle;
+}
+
+.short-leave-table tr:hover {
+  background-color: #f1f3f5;
+}
+
+.time-out {
+  color: #dc3545;
+  font-weight: 600;
+}
+
+.time-in {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.duration-badge {
+  background-color: #e9ecef;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+  color: #495057;
+}
+
+.status-authorized {
+  color: #28a745;
+  font-weight: bold;
+}
+
+.status-unauthorized {
+  color: #dc3545;
+  font-weight: bold;
+}
+
+.status-pending {
+  color: #fd7e14;
+  font-weight: bold;
+}
+
+.btn-authorize {
+  background-color: #28a745;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 8px;
+  font-size: 0.85rem;
+  transition: background-color 0.2s;
+}
+
+.btn-authorize:hover {
+  background-color: #218838;
+}
+
+.btn-reject {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background-color 0.2s;
+}
+
+.btn-reject:hover {
+  background-color: #c82333;
+}

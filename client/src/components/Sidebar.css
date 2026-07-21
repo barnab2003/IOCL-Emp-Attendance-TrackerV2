@@ -1,0 +1,111 @@
+.sidebar {
+  width: 260px;
+  background-color: #002d62; /* Deep IOCL Blue */
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.sidebar-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  text-align: center;
+}
+
+.sidebar-header h2 {
+  margin: 0 0 0.5rem 0;
+  color: #ffb300; /* IOCL Yellow/Orange accent */
+  font-size: 1.5rem;
+}
+
+.user-badge {
+  background-color: rgba(255,255,255,0.2);
+  padding: 0.2rem 0.6rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.sidebar-nav {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 1.5rem 0;
+}
+
+.sidebar-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-nav li {
+  margin-bottom: 0.2rem;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 0.8rem 1.5rem;
+  color: #e0e0e0;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.sidebar-nav a:hover {
+  background-color: rgba(255,255,255,0.05);
+  color: #ffffff;
+}
+
+.sidebar-nav a.active {
+  background-color: #ffb300;
+  color: #002d62;
+  font-weight: 700;
+  border-left: 4px solid #ffffff;
+}
+
+.nav-divider {
+  padding: 1rem 1.5rem 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  color: #90a4ae;
+  letter-spacing: 1px;
+}
+
+.sidebar-footer {
+  padding: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  background-color: rgba(0,0,0,0.2);
+}
+
+.user-info {
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-info small {
+  color: #b0bec5;
+}
+
+.btn-logout {
+  width: 100%;
+  padding: 0.6rem;
+  background-color: transparent;
+  color: #ffcdd2;
+  border: 1px solid #ef5350;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: bold;
+}
+
+.btn-logout:hover {
+  background-color: #ef5350;
+  color: #ffffff;
+}
