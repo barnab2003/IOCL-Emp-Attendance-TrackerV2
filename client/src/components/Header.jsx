@@ -45,7 +45,7 @@ const Header = () => {
         
         {/* Assuming your directory is Admin only, adjust if needed */}
         {user?.isAdmin && (
-          <Link to="/directory" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }}>Employee Directory</Link>
+          <Link to="/employees" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }}>Employee Directory</Link>
         )}
         
         <Link to="/daily-logs" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }}>Daily Logs</Link>

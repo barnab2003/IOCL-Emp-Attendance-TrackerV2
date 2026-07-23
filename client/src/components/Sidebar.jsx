@@ -1,111 +1,50 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom'; // Combined imports!
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-import './Sidebar.css';
-
 const Sidebar = () => {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+  if (!user) return null;
+
+  const linkStyle = {
+    display: 'block',
+    color: '#e0e0e0',
+    textDecoration: 'none',
+    padding: '12px 15px',
+    marginBottom: '8px',
+    borderRadius: '6px',
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    transition: 'background-color 0.2s'
   };
 
-  if (!user) return null; // Don't render sidebar if not logged in
-
   return (
-    <aside className="sidebar">
-      <div className="sidebar-header">
-        <h2>IOCL Tracker</h2>
-        <span className="user-badge">{user.role}</span>
-      </div>
-
-      <nav className="sidebar-nav">
-        <ul>
-          
-          <li>
-            <NavLink to="/dashboard" className={({ isActive }) => isActive ? 'active' : ''}>
-              Dashboard
-            </NavLink>
-          </li>
-          
-          {/* Updated to NavLink for consistent active highlighting */}
-          {user?.isAdmin && (
-            <li>
-              <NavLink to="/employees" className={({ isActive }) => isActive ? 'active' : ''}>
-                Employee Directory
-              </NavLink>
-            </li>
-          )}
-          
-          <li>
-            <NavLink to="/daily-logs" className={({ isActive }) => isActive ? 'active' : ''}>
-              Daily Logs
-            </NavLink>
-          </li>
-          
-          <li>
-            <NavLink to="/duty-roster" className={({ isActive }) => isActive ? 'active' : ''}>
-              Duty Roster
-            </NavLink>
-          </li>
-          
-          <li>
-            <NavLink to="/attendance-directory" className={({ isActive }) => isActive ? 'active' : ''}>
-              Attendance Directory
-            </NavLink>
-          </li>
-          
-          <li>
-            <NavLink to="/payroll" className={({ isActive }) => isActive ? 'active' : ''}>
-              Overtime / OPE
-            </NavLink>
-          </li>
-          
-          <li>
-            <NavLink to="/short-leaves" className={({ isActive }) => isActive ? 'active' : ''}>
-              Short Leaves
-            </NavLink>
-          </li>
-          
-          <li>
-            <NavLink to="/leaves" className={({ isActive }) => isActive ? 'active' : ''}>
-              Leave Management
-            </NavLink>
-          </li>
-
-          {user?.role === 'executive' && (
-            <li>
-              <NavLink to="/leave-bank" className={({ isActive }) => isActive ? 'active' : ''}>
-                Leave Bank (OPE)
-              </NavLink>
-            </li>
-          )}
-          
-          {/* Admin Only Routes */}
-          {user.isAdmin && (
-            <>
-              <li className="nav-divider">Admin Tools</li>
-              <li>
-                <NavLink to="/apprentice-panel" className={({ isActive }) => isActive ? 'active' : ''}>
-                  Apprentice Training
-                </NavLink>
-              </li>
-            </>
-          )}
-        </ul>
-      </nav>
-
-      <div className="sidebar-footer">
-        <div className="user-info">
-          <strong>{user.name}</strong>
-          <small>{user.empno}</small>
-        </div>
-        <button onClick={handleLogout} className="btn-logout">Logout</button>
-      </div>
-    </aside>
+    <div style={{ 
+      width: '250px', 
+      backgroundColor: '#001a35', // Slightly darker blue than the header
+      color: 'white', 
+      padding: '20px',
+      height: '100%',
+      boxSizing: 'border-box',
+      borderRight: '1px solid rgba(255,255,255,0.1)'
+    }}>
+      <h3 style={{ marginBottom: '25px', fontSize: '0.9rem', color: '#88a4c3', textTransform: 'uppercase', letterSpacing: '1px' }}>
+        Operational Tools
+      </h3>
+      
+      <Link to="/duty-roster" style={linkStyle}>Duty Roster</Link>
+      <Link to="/leaves" style={linkStyle}>Leave Management</Link>
+      <Link to="/short-leaves" style={linkStyle}>Short Leave Management</Link>
+      <Link to="/apprentice-panel" style={linkStyle}>Apprentice Panel</Link>
+      <Link to="/attendance-directory" style={linkStyle}>Attendance Directory</Link>
+      {user?.role === 'executive' && (
+        <Link to="/leave-bank" style={linkStyle}>Leave Bank (OPE)</Link>
+      )}
+      
+      {user?.isAdmin && (
+        <Link to="/payroll" style={linkStyle}>Payroll View</Link> 
+      )}
+    </div>
   );
 };
 
