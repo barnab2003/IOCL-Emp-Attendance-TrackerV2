@@ -73,7 +73,6 @@ const PayrollView = () => {
         // Calculate final deductions (The 8-Hour Monthly Rule)
         Object.values(aggregated).forEach(emp => {
           if (emp.totalShortLeaveMins > 480) { // 8 hours * 60 mins
-            // Deduct 1 hour of pay for every hour exceeded (example logic)
             const excessHours = (emp.totalShortLeaveMins - 480) / 60;
             emp.shortLeaveDeduction = excessHours * (userMap[emp.empno]?.hourlyRate || 0);
           }
@@ -95,13 +94,68 @@ const PayrollView = () => {
     if (user?.isAdmin) fetchPayroll();
   }, [user]);
 
+  // --- NEW: CSV Export Function ---
+  const handleExportCSV = () => {
+    // 1. Create the CSV headers
+    const headers = ['EMPNO', 'Role', 'Gross OT/OPE', 'Late Deductions', 'SL Mins', 'SL Deductions', 'Net Payout', 'Status'];
+    
+    // 2. Map the data to match the headers
+    const csvRows = payrollData.map(row => {
+      const gross = row.role === 'executive' ? row.opeTotal.toFixed(2) : row.totalOTPay.toFixed(2);
+      const status = row.isReported ? 'REPORTED (SL > 1Hr)' : 'OK';
+      
+      return [
+        row.empno,
+        row.role,
+        gross,
+        row.totalLatePenalties.toFixed(2),
+        row.totalShortLeaveMins,
+        row.shortLeaveDeduction.toFixed(2),
+        row.netPayout.toFixed(2),
+        status
+      ].join(','); // Join each column with a comma
+    });
+
+    // 3. Combine headers and rows
+    const csvContent = [headers.join(','), ...csvRows].join('\n');
+    
+    // 4. Create a downloadable Blob
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `IOCL_Payroll_Report_${new Date().toISOString().split('T')[0]}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   if (!user?.isAdmin) return <p style={{ padding: '2rem' }}>Access Denied.</p>;
   if (loading) return <p style={{ padding: '2rem' }}>Loading payroll data...</p>;
 
   return (
     <div style={{ padding: '2rem' }}>
-      <h2>Company Net Payroll & Penalty Report</h2>
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '20px' }}>
+      {/* Header Area with Export Button */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h2>Company Net Payroll & Penalty Report</h2>
+        <button 
+          onClick={handleExportCSV}
+          style={{
+            backgroundColor: '#28a745',
+            color: 'white',
+            border: 'none',
+            padding: '10px 20px',
+            borderRadius: '5px',
+            cursor: 'pointer',
+            fontWeight: 'bold',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+          }}
+        >
+          📥 Download CSV
+        </button>
+      </div>
+
+      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr style={{ backgroundColor: '#002147', color: 'white', textAlign: 'left' }}>
             <th style={{ padding: '10px' }}>EMPNO</th>
@@ -116,7 +170,7 @@ const PayrollView = () => {
         </thead>
         <tbody>
           {payrollData.map((row, idx) => (
-            <tr key={idx} style={{ borderBottom: '1px solid #ddd' }}>
+            <tr key={idx} style={{ borderBottom: '1px solid #ddd', backgroundColor: 'white' }}>
               <td style={{ padding: '10px', fontWeight: 'bold' }}>{row.empno}</td>
               <td style={{ padding: '10px', textTransform: 'capitalize' }}>{row.role}</td>
               <td style={{ padding: '10px', color: 'green' }}>

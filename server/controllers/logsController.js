@@ -170,3 +170,35 @@ exports.uploadLogs = async (req, res) => {
       }
     });
 };
+
+// Fetch all logs that have the isReported flag triggered
+exports.getReportedLogs = async (req, res) => {
+  try {
+    const reportedLogs = await Attendance.find({ isReported: true }).sort({ date: -1 });
+    res.status(200).json(reportedLogs);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch reported logs' });
+  }
+};
+
+// Resolve a report (Dismiss or Apply Fine)
+exports.resolveReport = async (req, res) => {
+  try {
+    const { logId, action, customPenalty } = req.body;
+    
+    const log = await Attendance.findById(logId);
+    if (!log) return res.status(404).json({ error: 'Log not found' });
+
+    if (action === 'dismiss') {
+      log.isReported = false; // Forgive the violation, clear the flag
+    } else if (action === 'penalize') {
+      log.isReported = false; // Clear the flag
+      log.penaltyAmount = (log.penaltyAmount || 0) + Number(customPenalty); // Add the custom fine
+    }
+
+    await log.save();
+    res.status(200).json({ message: 'Violation resolved successfully!' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to resolve violation' });
+  }
+};
