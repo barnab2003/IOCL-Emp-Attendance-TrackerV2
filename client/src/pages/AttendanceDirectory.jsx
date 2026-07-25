@@ -49,24 +49,34 @@ const AttendanceDirectory = () => {
           </thead>
           <tbody>
             {records.length > 0 ? (
-              records.map((record) => (
-                <tr key={record._id} style={{ borderBottom: '1px solid #ccc' }}>
+              records.map((record, index) => (
+                <tr key={record._id || index} style={{ borderBottom: '1px solid #ccc' }}>
                   {/* Show EMPNO only for Admins */}
                   {user?.isAdmin && <td style={{ padding: '10px', fontWeight: 'bold' }}>{record.empno}</td>}
                   <td style={{ padding: '10px' }}>{record.date}</td>
-                  <td style={{ padding: '10px' }}>{record.punchIn || 'Missing'}</td>
-                  <td style={{ padding: '10px' }}>{record.punchOut || 'Missing'}</td>
+                  <td style={{ padding: '10px' }}>{record.punchIn || '--:--'}</td>
+                  <td style={{ padding: '10px' }}>{record.punchOut || '--:--'}</td>
                   <td style={{ padding: '10px' }}>
                     <span style={{
                       padding: '4px 8px', 
                       borderRadius: '4px',
-                      backgroundColor: record.status === 'Late Entry' ? '#ffebee' : '#e8f5e9',
-                      color: record.status === 'Late Entry' ? '#c62828' : '#2e7d32'
+                      backgroundColor: record.status === 'Present' ? '#e8f5e9' : '#ffebee',
+                      color: record.status === 'Present' ? '#2e7d32' : '#c62828'
                     }}>
                       {record.status}
+                      {record.noShowMissingLog && <span style={{ fontSize: '0.8em', display: 'block' }}>(No Log)</span>}
                     </span>
                   </td>
-                  <td style={{ padding: '10px' }}>{record.lateByMinutes > 0 ? record.lateByMinutes : '-'}</td>
+                  <td style={{ padding: '10px' }}>
+                    {/* FIXED: changed 'log' to 'record' */}
+                    {record.lateMinutes > 0 ? (
+                      <span style={{ color: '#dc3545', fontWeight: 'bold' }}>
+                        {record.lateMinutes} mins
+                      </span>
+                    ) : (
+                      '-'
+                    )}
+                  </td>
                 </tr>
               ))
             ) : (

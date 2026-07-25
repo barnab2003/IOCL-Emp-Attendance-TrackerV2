@@ -1,18 +1,19 @@
 const express = require('express');
 const router = express.Router();
 const multer = require('multer');
-const logsController = require('../controllers/logsController');
 const authMiddleware = require('../middlewares/requireAuth');
-const requireAuth = authMiddleware.requireAuth || authMiddleware;
+const logsController = require('../controllers/logsController'); // Note the 's'
 
+const requireAuth = authMiddleware.requireAuth || authMiddleware;
 const upload = multer({ dest: 'uploads/' }); 
 
+// This single line protects EVERY route below it automatically!
 router.use(requireAuth);
 
-// Both functions must exist in the controller for this not to crash!
+// All routes using the correct 'logsController' spelling
 router.get('/all-logs', logsController.getLogs);
 router.post('/import', upload.single('file'), logsController.uploadLogs);
-// Add these below your existing routes:
 router.get('/reported', logsController.getReportedLogs);
 router.post('/resolve-report', logsController.resolveReport);
+
 module.exports = router;

@@ -73,14 +73,31 @@ exports.getDashboardStats = async (req, res) => {
     const trendData = [];
     for (let i = 6; i >= 0; i--) {
       const d = moment().subtract(i, 'days').format('YYYY-MM-DD');
+      
+      // Fetch BOTH the attendance logs and the duty roster for this date
       const dayLogs = await Attendance.find({ date: d });
+      const dayRoster = await Roster.find({ date: d });
       
       let present = 0;
       let absent = 0;
+      const loggedEmployees = new Set();
       
+      // Step A: Count the people who actually have logs in the database
       dayLogs.forEach(log => {
+        loggedEmployees.add(log.empno); // Keep track of who showed up
         if (log.status === 'Present' || log.status === 'Late Entry') present++;
         if (log.status === 'Absent') absent++;
+      });
+      
+      // Step B: Sweep the roster for missing employees (No-Shows)
+      dayRoster.forEach(record => {
+        // Check if they had an active shift (e.g., 'A', 'B', 'C') and not just 'OFF'
+        const isScheduledToWork = record.shifts && record.shifts.some(shift => shift !== 'OFF');
+        
+        // If they were scheduled to work, but have NO attendance record, they are absent!
+        if (isScheduledToWork && !loggedEmployees.has(record.empno)) {
+          absent++;
+        }
       });
       
       trendData.push({

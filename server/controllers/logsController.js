@@ -3,14 +3,62 @@ const csv = require('csv-parser');
 const moment = require('moment');
 const Attendance = require('../models/Attendance');
 const User = require('../models/User');
-
+const Roster = require('../models/Roster');
+// --- FUNCTION 1: Fetch logs for the frontend ---
 // --- FUNCTION 1: Fetch logs for the frontend ---
 exports.getLogs = async (req, res) => {
   try {
     const query = req.user.isAdmin ? {} : { empno: req.user.empno };
-    const logs = await Attendance.find(query).sort({ date: -1 });
-    res.status(200).json(logs);
+    
+    // 1. Fetch physical punch logs
+    const actualLogs = await Attendance.find(query).lean();
+    
+    // 2. Fetch the roster up to TODAY (don't mark future days as absent)
+    const today = moment().format('YYYY-MM-DD');
+    const rosterQuery = { ...query, date: { $lte: today } };
+    const rosterEntries = await Roster.find(rosterQuery).lean();
+
+    // 3. Create a dictionary mapping for lightning-fast lookup
+    const logsByKey = {};
+    actualLogs.forEach(log => {
+      logsByKey[`${log.empno}_${log.date}`] = log;
+    });
+
+    const combinedHistory = [];
+
+    // 4. Sweep the roster for No-Shows
+    rosterEntries.forEach(roster => {
+      // Check if they were scheduled for a working shift (not OFF)
+      const isWorkingDay = roster.shifts && roster.shifts.some(s => s !== 'OFF');
+      const key = `${roster.empno}_${roster.date}`;
+
+      if (logsByKey[key]) {
+        // They have a physical log, add it and remove from dictionary
+        combinedHistory.push(logsByKey[key]);
+        delete logsByKey[key]; 
+      } else if (isWorkingDay) {
+        // ERROR: Scheduled to work but no log exists! Inject Absent record.
+        combinedHistory.push({
+          empno: roster.empno,
+          date: roster.date,
+          status: 'Absent',
+          lateMinutes: 0,
+          noShowMissingLog: true // Flag for the frontend
+        });
+      }
+    });
+
+    // 5. Add any remaining logs (e.g., they worked on an OFF day)
+    Object.values(logsByKey).forEach(log => {
+      combinedHistory.push(log);
+    });
+
+    // 6. Sort descending by date
+    combinedHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    res.status(200).json(combinedHistory);
   } catch (error) {
+    console.error("Error fetching combined logs:", error);
     res.status(500).json({ error: 'Failed to fetch logs' });
   }
 };
