@@ -250,3 +250,61 @@ exports.resolveReport = async (req, res) => {
     res.status(500).json({ error: 'Failed to resolve violation' });
   }
 };
+
+// --- NEW FUNCTION: Plant Availability Search ---
+exports.getPlantAvailability = async (req, res) => {
+  try {
+    const { date, startTime, endTime, role, department } = req.query;
+    
+    if (!date) return res.status(400).json({ error: 'Date is required for search.' });
+
+    // 1. Filter Users by Role and Department
+    const userQuery = {};
+    if (role && role !== 'all') userQuery.role = role;
+    if (department && department !== 'all') userQuery.department = department;
+    
+    // Using require here just in case User wasn't imported at the top of your file
+    const User = require('../models/User'); 
+    const users = await User.find(userQuery).lean();
+    
+    const userMap = {};
+    users.forEach(u => userMap[u.empno] = u);
+    const validEmpnos = Object.keys(userMap);
+
+    // 2. Fetch Attendance for those users on the specified date
+    const logs = await Attendance.find({ 
+      date, 
+      empno: { $in: validEmpnos } 
+    }).lean();
+
+    // 3. Filter by Time Overlap
+    const availablePersonnel = [];
+    
+    logs.forEach(log => {
+      if (!log.punchIn) return; // Skip if they never entered
+
+      // If they haven't punched out yet, assume they are still inside (23:59)
+      const pIn = log.punchIn;
+      const pOut = log.punchOut || '23:59'; 
+
+      // A person is in the plant if their shift STARTS before the search ENDS
+      // AND their shift ENDS after the search STARTS.
+      if (pIn <= endTime && pOut >= startTime) {
+        const u = userMap[log.empno];
+        availablePersonnel.push({
+          empno: log.empno,
+          name: u?.name || 'Unknown',
+          role: u?.role || 'N/A',
+          department: u?.department || 'N/A',
+          punchIn: log.punchIn,
+          punchOut: log.punchOut || 'Still In Plant'
+        });
+      }
+    });
+
+    res.status(200).json(availablePersonnel);
+  } catch (error) {
+    console.error("Availability Search Error:", error);
+    res.status(500).json({ error: 'Failed to search plant availability' });
+  }
+};

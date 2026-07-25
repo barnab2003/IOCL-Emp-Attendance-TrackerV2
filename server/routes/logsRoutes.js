@@ -12,6 +12,7 @@ router.use(requireAuth);
 
 // All routes using the correct 'logsController' spelling
 router.get('/all-logs', logsController.getLogs);
+router.get('/plant-availability', logsController.getPlantAvailability);
 router.post('/import', upload.single('file'), logsController.uploadLogs);
 router.get('/reported', logsController.getReportedLogs);
 router.post('/resolve-report', logsController.resolveReport);

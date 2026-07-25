@@ -18,7 +18,7 @@ import ApprenticePanel from './pages/ApprenticePanel';
 import ShortLeaveManagement from "./pages/ShortLeaveManager";
 import EmployeeDirectory from './pages/EmployeeDirectory';
 import LeaveBank from './pages/LeaveBank';
-
+import PlantAvailability from './pages/PlantAvailability';
 // A simple wrapper to protect routes
 const ProtectedRoute = ({ children }) => {
   const { user, loading } = useAuth();
@@ -59,7 +59,7 @@ const AppContent = () => {
             <Route path="/leaves" element={<ProtectedRoute><LeaveManagement /></ProtectedRoute>} />
             <Route path="/apprentice-panel" element={<ProtectedRoute><ApprenticePanel /></ProtectedRoute>} />
             <Route path="/employees" element={<ProtectedRoute><EmployeeDirectory /></ProtectedRoute>} />
-            
+            <Route path="/plant-availability" element={<ProtectedRoute><PlantAvailability /></ProtectedRoute>} />
             {/* Default redirect */}
             <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} />} />
           </Routes>

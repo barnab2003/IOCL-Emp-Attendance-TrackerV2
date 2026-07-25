@@ -49,7 +49,9 @@ const Header = () => {
         )}
         
         <Link to="/daily-logs" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }}>Daily Logs</Link>
-        
+        {user?.isAdmin && (
+          <Link to="/plant-availability" style={{ color: 'white', textDecoration: 'none', fontWeight: '500' }}>Live Tracker</Link>
+        )}
         <button 
           onClick={handleLogout} 
           style={{ 
